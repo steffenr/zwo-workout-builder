@@ -1,15 +1,14 @@
 name: CI
 
 # Engine tests + app build on pushes to develop and on pull requests into develop.
-# Docs-only changes are skipped; a newer push cancels the running check for the same ref.
+# Docs-only changes run too so knowledge links and headings are checked.
+# A newer push cancels the running check for the same ref.
 
 on:
   push:
     branches: [develop]
-    paths-ignore: ['**.md']
   pull_request:
     branches: [develop]
-    paths-ignore: ['**.md']
 
 permissions:
   contents: read

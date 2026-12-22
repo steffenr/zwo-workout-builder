@@ -70,12 +70,12 @@ layouts with the summary sidebar.
 
 Clicking the logo returns to the mode selection; answers and the last result are kept.
 The sun / moon button (top right) switches between light and dark mode (it follows your
-system until you click it); the
-cup icon (and the footer link) goes to Buy Me a Coffee, the last icon opens this repository
-on GitHub.
-Answers and the theme are stored in the browser's local storage only.
+system until you click it); the cup icon goes to Buy Me a Coffee and the GitHub icon opens
+this repository on GitHub. Answers and the theme are stored in the browser's local storage
+only.
 
-The design follows zwoTrainer's design system, see `DESIGN.md`.
+The design follows zwoTrainer's design system, see `DESIGN.md`. Development guidance for
+agents and contributors is in `AGENTS.md` and `docs/knowledge/`.
 
 **Inside claude.ai** the published copy of the app can only save `.zip` files; single
 `.zwo` / `.ictx` workouts then come inside a `.zip`. The local HTML file saves them directly.
@@ -276,8 +276,8 @@ GitHub Actions workflows in `.github/workflows/`:
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `build.yml` | reusable (called by the others) | `npm ci`, `npm test`, `npm run build`; optionally uploads the app folder (`dist/zwo-workout-builder.html` + PWA assets) as an artifact |
-| `ci.yml` | push to `develop`, pull requests into `develop` (docs-only changes skipped) | runs `build.yml` |
+| `build.yml` | reusable (called by the others) | `npm ci`, knowledge tests/links check, `npm test`, `npm run build`; optionally uploads the app folder (`dist/zwo-workout-builder.html` + PWA assets) as an artifact |
+| `ci.yml` | push to `develop`, pull requests into `develop` | runs `build.yml` (docs-only changes run too so knowledge links are checked) |
 | `prepare-release.yml` | manual: Actions → "Prepare release" → patch / minor / major | CI gate, bumps the version in `package.json` / `package-lock.json`, commits `chore(release): X`, tags `vX`, builds the tagged app, pushes branch and tag, then runs `release.yml` with that build |
 | `release.yml` | called by `prepare-release.yml`, a release published in the GitHub UI, or manual (run on a tag via "Use workflow from") | pipeline **build → GitHub Release → GitHub Pages**: tests and builds the tag (or takes the build from `prepare-release.yml`), checks it matches `package.json`, creates the Release or attaches to it (`zwo-workout-builder.html` + a versioned copy), then runs `deploy-pages.yml` with the same file |
 | `deploy-pages.yml` | called by `release.yml`, or manual (any branch) | publishes the app as `index.html` on GitHub Pages; run manually it builds the chosen branch first |
