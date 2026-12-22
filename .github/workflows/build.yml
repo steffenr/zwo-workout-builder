@@ -41,6 +41,8 @@ jobs:
           cache: npm
 
       - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/check-knowledge.test.mjs
+      - run: node scripts/check-knowledge.mjs
       - run: npm test
       - run: npm run build
 
