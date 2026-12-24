@@ -198,9 +198,9 @@ between types the metrics found. FreeRide counts as 60 % FTP for load.
   40 % build, 20 % peak.
 - **Week layout**: the longest day is the long ride; 1–3 key sessions (by days, level,
   intensity, style) go on days that keep hard sessions apart (Sunday → Monday counts as
-  adjacent) and not on the day after the long ride (strongly penalised; advanced riders
-  may get it as a weekend block when no other day fits); the day after a key session
-  is a recovery ride for less experienced riders. Sessions shrink when a week overshoots its
+  adjacent) and not on the day after the long ride (strongly penalised). Spacing beats a
+  longer slot, and a third hard day (the FTP test counts) is dropped when the week has no
+  room for it. The day after a key session is a recovery ride for less experienced riders. Sessions shrink when a week overshoots its
   load target; available time caps the load ("time-limited"). The cap is the TSS of the
   week's sessions generated at full slot length (plus room for easy rides to grow back to the
   offered time), so the target line never promises load the schedule cannot deliver, and the
@@ -249,13 +249,14 @@ between types the metrics found. FreeRide counts as 60 % FTP for load.
 
 ## Checks
 
-`npm test` builds six sample plans (beginner, FTP, polarized racer, gran fondo with an
+`npm test` builds eight sample plans (beginner, FTP, polarized racer, gran fondo with an
 outdoor day, comeback with far more time than current fitness, time-crunched sweet spot on
-two days a week) plus single workouts, and reports:
+two days a week, six days with only Saturday off, long weekday slots side by side) plus single workouts, and reports:
 
 - weeks more than 15 % over their load target, week 1 above 1.3 × the current load, slot
   durations not met (±2 min)
-- key sessions after a ≥ 150 min ride (levels 1–3); back-to-back hard days are listed
+- key sessions after a ≥ 150 min ride (levels 1–3)
+- hard days back to back although the week has room to space them or drop the third
 - a hard session the day before or after the FTP test, or the test right after the long ride
 - a key category of a phase that never comes round in that phase
 - TSS changes after writing and re-parsing the `.zwo` files

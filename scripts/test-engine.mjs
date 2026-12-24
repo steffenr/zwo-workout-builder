@@ -28,7 +28,24 @@ const scenarios = [
     days: [{ day: 2, minutes: 75 }, { day: 3, minutes: 60 }, { day: 4, minutes: 75 }, { day: 6, minutes: 150 }, { day: 7, minutes: 120 }], style: 'auto', source: 'mixed' },
   { label: 'Time-crunched sweet spot, 2 days', ftp: 260, weight: 80, hours: 3, years: 1, intensity: 3, goal: 'ftp', weeks: 6,
     days: [{ day: 3, minutes: 45 }, { day: 6, minutes: 60 }], style: 'sweetspot', source: 'composed' },
+  { label: 'Six days, only Saturday off', ftp: 250, weight: 75, hours: 6, years: 2, intensity: 4, goal: 'ftp', weeks: 8,
+    days: [1, 2, 3, 4, 5, 7].map((d) => ({ day: d, minutes: d === 7 ? 120 : 60 })), style: 'auto', source: 'mixed', includeTest: true },
+  { label: 'Longest weekday slots side by side', ftp: 250, weight: 75, hours: 6, years: 2, intensity: 3, goal: 'ftp', weeks: 8,
+    days: [{ day: 1, minutes: 45 }, { day: 2, minutes: 90 }, { day: 3, minutes: 90 }, { day: 4, minutes: 45 }, { day: 7, minutes: 150 }], style: 'auto', source: 'mixed' },
 ];
+
+const nextDay = (d) => (d % 7) + 1;
+const touching = (days) => days.some((a) => days.includes(nextDay(a)));
+
+/** Hard days (key sessions and tests) that could have been kept apart. */
+function crowded(wk, days) {
+  const hard = wk.sessions.filter((s) => s.role === 'key' || s.role === 'test').map((s) => s.day);
+  const long = wk.sessions.find((s) => s.role === 'long')?.day;
+  if (hard.length > 2) return touching(hard) || hard.includes(nextDay(long));
+  if (hard.length < 2 || !touching(hard)) return false;
+  const slots = days.filter((d) => !d.outdoor && d.day !== long && d.minutes >= 45).map((d) => d.day);
+  return slots.some((a) => slots.some((b) => a !== b && !touching([a, b]) && ![a, b].includes(nextDay(long))));
+}
 
 // ICTX file checks: well-formed envelope, balanced tags, leg durations equal the
 // block durations, level badges and the effort classification stay consistent.
@@ -91,8 +108,7 @@ for (const sc of scenarios) {
     console.log(`W${String(wk.week).padStart(2)} ${wk.kind.padEnd(8)} ${wk.phase.padEnd(6)} TSS ${String(wk.tss).padStart(4)}/${String(wk.targetTss).padStart(4)}  ${wk.hours}h | ${cells.join(' · ')}`);
     if (wk.tss > wk.targetTss * 1.15) warn(`week ${wk.week} over target`);
     // back-to-back hard
-    const hardDays = wk.sessions.filter((s) => HARD.has(s.category)).map((s) => s.day);
-    for (let i = 1; i < hardDays.length; i++) if (hardDays[i] - hardDays[i - 1] === 1) console.log(`  · back-to-back hard days in week ${wk.week}`);
+    if (crowded(wk, sc.days)) warn(`W${wk.week}: hard days without an easy day between them`);
     // FTP test: no hard session on the day before or after it, not right after the long ride
     for (const t of wk.sessions.filter((s) => s.category === 'test')) {
       const prev = wk.sessions.find((x) => x.day === ((t.day + 5) % 7) + 1);
